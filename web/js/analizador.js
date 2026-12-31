@@ -6,7 +6,8 @@
 // así que si cambiamos los criterios no hace falta volver a analizar.
 
 import { guardar, obtener } from "./almacen.js";
-import { MATE, motor, probGanar } from "./motor.js";
+import { MATE, detenerMotor, motor, probGanar } from "./motor.js";
+import { analizarEnServidor, hayServidor } from "./remoto.js";
 import { Chess, fase, leerPartida, resumen, tiempoBase } from "./util.js";
 import { chip } from "./notacion.js";
 
@@ -74,6 +75,13 @@ export function analizarPartida(partida, alProgreso = () => {}, senal = { cancel
     if (previo) return previo;
     const { inicio, jugadas } = leerPartida(partida);
     const fens = [inicio, ...jugadas.map((j) => j.fen)];
+    // Con servidor propio, primero se le pide todo; aquí solo se calcula lo que falte.
+    let remotas = [];
+    if (hayServidor()) {
+      const indices = fens.map((_, i) => i).filter((i) => !new Chess(fens[i]).isGameOver());
+      const r = await analizarEnServidor(indices.map((i) => fens[i]), (n) => avisar(n / fens.length), senal);
+      indices.forEach((i, k) => { remotas[i] = r[k]; });
+    }
     const evals = [];
     for (const [i, fen] of fens.entries()) {
       if (senal.cancelado) throw new AnalisisCancelado();
@@ -83,10 +91,10 @@ export function analizarPartida(partida, alProgreso = () => {}, senal = { cancel
       } else if (g.isGameOver()) {
         evals.push({ cp: 0, mate: null, pv: [], segunda: null });
       } else {
-        const [l1, l2] = await motor().analizar(fen, { profundidad: PROFUNDIDAD, multipv: 2 });
+        const [l1, l2] = remotas[i] || await motor().analizar(fen, { profundidad: PROFUNDIDAD, multipv: 2 });
         evals.push({ cp: l1.cp, mate: l1.mate, pv: l1.pv.slice(0, 8), segunda: l2 ? l2.cp : null });
       }
-      avisar((i + 1) / fens.length);
+      if (!remotas[i]) avisar((i + 1) / fens.length);
     }
     const analisis = { url: partida.url, usuario: partida.usuario, version: VERSION, profundidad: PROFUNDIDAD, evals };
     await guardar("analisis", analisis);
@@ -389,5 +397,16 @@ export function analizarVarias(partidas) {
 export function detenerAnalisis() {
   if (!lote) return;
   lote.senal.cancelado = true;
-  motor().detener(); // que Stockfish no termine de pensar la posición en curso
+  lote.senal.abortar?.();
+  detenerMotor(); // que Stockfish no termine de pensar la posición en curso
+}
+
+/** Precisión de un jugador. Se calcula una vez y se guarda con el análisis: rehacerla en cada apertura tardaba segundos. */
+export function precisionGuardada(partida, analisis, color) {
+  const g = analisis.precisiones;
+  if (g?.v === VERSION) return g[color];
+  const rev = revisar(partida, analisis);
+  analisis.precisiones = { v: VERSION, w: rev.blancas.precision, b: rev.negras.precision };
+  guardar("analisis", analisis).catch(() => {});
+  return analisis.precisiones[color];
 }

@@ -64,6 +64,29 @@ export async function todos(nombre) {
   return comoPromesa((await almacen(nombre)).getAll());
 }
 
+// Añade muchos elementos de golpe, todo o nada. Lo que ya existe se respeta, salvo que pisar[almacén](nuevo, viejo) diga que sí.
+export async function sumar(datos, claves, pisar = {}) {
+  const bd = await abrirBD();
+  const nombres = Object.keys(claves);
+  const cuenta = Object.fromEntries(nombres.map((n) => [n, 0]));
+  return new Promise((resolver, rechazar) => {
+    const t = bd.transaction(nombres, "readwrite");
+    t.oncomplete = () => resolver(cuenta);
+    t.onabort = t.onerror = () => rechazar(t.error || new Error("No se pudo guardar."));
+    for (const n of nombres) {
+      const a = t.objectStore(n);
+      for (const x of datos[n]) {
+        const p = a.get(x[claves[n]]);
+        p.onsuccess = () => {
+          if (p.result && !pisar[n]?.(x, p.result)) return;
+          a.put(x);
+          cuenta[n] += 1;
+        };
+      }
+    }
+  });
+}
+
 // Progreso de ejercicios y entrenamientos (separado por usuario).
 export async function progresoDe(usuario, id) {
   return obtener("progreso", `${usuario}|${id}`);

@@ -108,3 +108,5 @@ export function motor() {
   if (!motorUnico) motorUnico = new Motor();
   return motorUnico;
 }
+// Corta la búsqueda sin arrancar el motor si todavía no se ha usado.
+export const detenerMotor = () => motorUnico?.detener();

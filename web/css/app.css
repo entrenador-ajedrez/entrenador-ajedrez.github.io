@@ -71,6 +71,7 @@ input, select {
 .lateral a.nav .ico { width: 22px; text-align: center; font-size: 1.1rem; }
 .lateral a.nav.pronto { opacity: .45; }
 .lateral .pie-lateral { margin-top: auto; font-size: .85rem; }
+.lateral .pie-lateral > a { display: block; margin-top: 6px; }
 .usuario-chip { padding: 10px; border-radius: 8px; background: var(--panel); margin-bottom: 8px; }
 .usuario-chip b { display: block; overflow: hidden; text-overflow: ellipsis; }
 .usuario-chip button { margin-top: 6px; padding: 4px 8px; font-size: .8rem; width: 100%; }

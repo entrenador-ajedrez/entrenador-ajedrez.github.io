@@ -11,6 +11,7 @@ import * as vistaInicio from "./vistas/inicio.js";
 import * as vistaPartidas from "./vistas/partidas.js";
 import * as vistaPartida from "./vistas/partida.js";
 import * as vistaCreditos from "./vistas/creditos.js";
+import * as vistaDatos from "./vistas/datos.js";
 import * as vistaEjercicios from "./vistas/ejercicios.js";
 import * as vistaJugar from "./vistas/jugar.js";
 import * as vistaEntrenar from "./vistas/entrenar.js";
@@ -29,6 +30,7 @@ const RUTAS = {
   partida: vistaPartida,
   inicio: vistaInicio,
   creditos: vistaCreditos,
+  datos: vistaDatos,
   ejercicios: vistaEjercicios,
   jugar: vistaJugar,
   entrenar: vistaEntrenar,
@@ -45,7 +47,7 @@ async function navegar() {
   const parametros = resto.map((x) => decodeURIComponent(x));
   const parametro = parametros[0];
   let modulo = RUTAS[nombre] || vistaPartidas;
-  if (!estado.usuario && modulo !== vistaCreditos) modulo = vistaInicio;
+  if (!estado.usuario && modulo !== vistaCreditos && modulo !== vistaDatos) modulo = vistaInicio;
   const activa = nombre === "partida" ? "partidas" : nombre || "partidas";
   $$(".lateral a.nav").forEach((a) => a.classList.toggle("activa", a.dataset.ruta === activa));
   const vista = $("#vista");

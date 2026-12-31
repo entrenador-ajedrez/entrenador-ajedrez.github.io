@@ -3,7 +3,7 @@
 
 import { aperturaEs } from "../lenguaje.js";
 import { todosDeUsuario } from "../almacen.js";
-import { alCambiarLote, analizarVarias, detenerAnalisis, estadoLote, revisar } from "../analizador.js";
+import { alCambiarLote, analizarVarias, detenerAnalisis, estadoLote, precisionGuardada } from "../analizador.js";
 import { $, MOTIVOS, RITMOS, esc, fecha, resumen } from "../util.js";
 
 export async function montar(vista, { estado, sincronizarAhora }) {
@@ -35,7 +35,7 @@ export async function montar(vista, { estado, sincronizarAhora }) {
         <tbody id="filas"><tr><td colspan="8" class="cargando">Cargando…</td></tr></tbody>
       </table>
     </div>
-    <p class="solo-movil pie-movil"><a href="#/creditos">Créditos y licencias</a></p>`;
+    <p class="solo-movil pie-movil"><a href="#/datos">Mis datos</a> · <a href="#/creditos">Créditos y licencias</a></p>`;
 
   let partidas = [];
   const seleccion = new Set(); // urls elegidas para analizar
@@ -48,7 +48,7 @@ export async function montar(vista, { estado, sincronizarAhora }) {
         const r = resumen(p);
         const a = analisis.get(p.url);
         let precision = null;
-        if (a) { const rev = revisar(p, a); precision = (r.color === "w" ? rev.blancas : rev.negras).precision; }
+        if (a) precision = precisionGuardada(p, a, r.color);
         return { ...p, r, analizada: !!a, precision };
       })
       .sort((a, b) => b.end_time - a.end_time);

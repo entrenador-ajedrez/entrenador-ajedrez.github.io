@@ -14,6 +14,7 @@ export function montar(vista, { entrar }) {
         <button class="principal" type="submit">Conectar</button>
       </form>
       <p id="estado-inicio" class="progreso-texto"></p>
+      <p class="suave">¿Ya la usabas en otro sitio? <a href="#/datos">Carga tus datos</a></p>
       <div class="tarjeta">
         <b>🔒 Sin contraseña.</b>
         <p class="suave" style="margin:6px 0 0">Tus partidas de chess.com son públicas: solo necesitamos tu
